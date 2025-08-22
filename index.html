@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>✈ Your Travel Adventure - Story Mode</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f0f8ff;
+        text-align: center;
+        overflow-x: hidden;
+    }
+    #game-container {
+        width: 100%;
+        min-height: 100vh;
+        position: relative;
+    }
+    .scene {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-size: cover;
+        background-position: center;
+        padding: 20px;
+        animation: fadeIn 1s ease forwards;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+    h1, h2, p {
+        background-color: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 15px;
+        max-width: 700px;
+        margin: 10px auto;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .options {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 20px;
+        gap: 15px;
+        max-width: 900px;
+    }
+    .option {
+        background: linear-gradient(145deg, #ffd700, #ffed4a);
+        border: none;
+        padding: 15px;
+        border-radius: 15px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 180px;
+        min-height: 120px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .option:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .option-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+    .option span {
+        color: #333;
+        font-weight: bold;
+        text-align: center;
+    }
+    /* Styles for the new info screen inputs */
+    .input-group {
+        margin: 15px 0;
+        text-align: left;
+        width: 100%;
+        max-width: 400px;
+    }
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .input-group input, .input-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+    #start-btn, #submit-info-btn {
+        padding: 20px 40px;
+        font-size: 22px;
+        background: linear-gradient(145deg, #ff4500, #ff6347);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        animation: pulse 1.5s infinite;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        margin-top: 20px;
+    }
+    #submit-info-btn {
+        background: linear-gradient(145deg, #28a745, #34ce57);
+    }
+    .persona-result {
+        background: linear-gradient(145deg, #e6f3ff, #b3d9ff);
+        padding: 25px;
+        border-radius: 20px;
+        margin: 20px auto;
+        max-width: 600px;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+    .persona-icon {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+    .restart-btn {
+        padding: 15px 30px;
+        font-size: 18px;
+        background: linear-gradient(145deg, #28a745, #34ce57);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+    .restart-btn:hover {
+        transform: scale(1.05);
+    }
+    /* Custom Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 400px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .modal-content p {
+        background-color: transparent;
+        box-shadow: none;
+        text-align: center;
+    }
+    .modal-actions {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 20px;
+    }
+    .modal-btn {
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 8px;
+        border: none;
+        color: white;
+    }
+    .modal-btn.confirm {
+        background-color: #f44336;
+    }
+    .modal-btn.cancel {
+        background-color: #555;
+    }
+
+    @keyframes pulse {
+        0% {transform: scale(1);}
+        50% {transform: scale(1.05);}
+        100% {transform: scale(1);}
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+    @media (max-width: 768px) {
+        .options {
+            flex-direction: column;
+            align-items: center;
+        }
+        .option {
+            width: 280px;
+        }
+        h1, h2, p {
+            margin: 5px auto;
+            padding: 10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- Start Screen - This will be the first screen the user sees. -->
+    <div class="scene" id="start-scene" style="display:flex; background: linear-gradient(135deg, #87ceeb, #98fb98);">
+        <h1>✈ Your Travel Adventure</h1>
+        <p>Pack your bags and get ready for the trip of a lifetime! Your choices will shape your journey and reveal your travel personality.</p>
+        <button id="start-btn">Start Adventure</button>
+    </div>
+</div>
+
+<!-- Custom Modal -->
+<div id="customModal" class="modal">
+    <div class="modal-content">
+        <p id="modalMessage"></p>
+        <div class="modal-actions">
+            <button id="modalConfirmBtn" class="modal-btn confirm">OK</button>
+            <button id="modalCancelBtn" class="modal-btn cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+let answers = [];
+let scores = { adventurer: 0, comfort: 0, social: 0, peaceful: 0, cautious: 0 };
+let userInfo = {}; // New object to store user's personal info
+
+// Quiz data storage for analysis
+let allQuizResults = JSON.parse(localStorage.getItem('travelQuizData') || '[]');
+
+// GOOGLE SHEETS INTEGRATION
+// !! IMPORTANT !! You MUST replace the URL below with your own Google Apps Script Web App URL.
+// Follow the instructions in the chat to create your own script.
+const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyCines4vLw34HyVPxPsFrwsUL2NLQBFuOaQuav8YrcQ6yyHnLjArGvtHqUGZjT6oI/exec";
+// WEBHOOK INTEGRATION
+const WEBHOOK_URL = ""; // Add your webhook URL here
+
+// === QUESTIONS ===
+let questions = [
+    {
+        text: "At the airport, you're boarding a long flight. Which seat do you choose?",
+        story: "The day has come! You arrive at the bustling airport. Boarding passes in hand, you ponder your seating preference...",
+        bg: "linear-gradient(135deg, #4a90e2, #87ceeb)",
+        options: [
+            { text: "Window Seat", icon: "🪟", scores: { adventurer: 2, peaceful: 1 } },
+            { text: "Middle Seat", icon: "👥", scores: { social: 1, comfort: 1 } },
+            { text: "Aisle Seat", icon: "🚶", scores: { comfort: 2, social: 1, cautious: 1 } }
+        ]
+    },
+    {
+        text: "During your flight, you pull up a movie. What genre do you choose?",
+        story: "The engines roar and you're cruising through the clouds. Time for some in-flight entertainment...",
+        bg: "linear-gradient(135deg, #2c3e50, #3498db)",
+        options: [
+            { text: "Action/Adventure", icon: "💥", scores: { adventurer: 2, social: 1 } },
+            { text: "Comedy", icon: "😂", scores: { social: 2, comfort: 1 } },
+            { text: "Romance", icon: "💕", scores: { peaceful: 2, comfort: 1 } },
+            { text: "Documentary", icon: "📚", scores: { peaceful: 1, adventurer: 1 } },
+            { text: "Classic Films", icon: "🎬", scores: { cautious: 2, comfort: 1 } }
+        ]
+    },
+    {
+        text: "It's your first day at the destination. How do you spend the morning?",
+        story: "The city awakens outside your hotel window. You're eager to start exploring. What calls to you first?",
+        bg: "linear-gradient(135deg, #ff9a56, #ffad56)",
+        options: [
+            { text: "Extreme Sports", icon: "🏂", scores: { adventurer: 2 } },
+            { text: "Local Cooking Class", icon: "👨‍🍳", scores: { social: 2, comfort: 1 } },
+            { text: "Quiet Café Visit", icon: "☕", scores: { peaceful: 2, comfort: 1 } },
+            { text: "City Walking Tour", icon: "🚶‍♂️", scores: { adventurer: 1, social: 1 } },
+            { text: "Hotel Breakfast", icon: "🍳", scores: { cautious: 2, comfort: 1 } }
+        ]
+    },
+    {
+        text: "A sudden road closure changes your plans. How do you adapt?",
+        story: "Plot twist! Your planned route is blocked. Time to show your problem-solving style...",
+        bg: "linear-gradient(135deg, #e74c3c, #f39c12)",
+        options: [
+            { text: "Find Alternative Route", icon: "🗺️", scores: { adventurer: 2 } },
+            { text: "Ask Locals for Help", icon: "🤝", scores: { social: 2 } },
+            { text: "Return to Hotel", icon: "🏨", scores: { comfort: 2, cautious: 2 } },
+            { text: "Explore Area on Foot", icon: "👟", scores: { adventurer: 1, peaceful: 1 } },
+            { text: "Check Travel Insurance", icon: "📋", scores: { cautious: 2 } }
+        ]
+    },
+    {
+        text: "You're choosing transportation for a day trip. What's your pick?",
+        story: "Adventure awaits! You need wheels to explore the countryside. What matches your travel vibe?",
+        bg: "linear-gradient(135deg, #27ae60, #2ecc71)",
+        options: [
+            { text: "Motorcycle", icon: "🏍️", scores: { adventurer: 2 } },
+            { text: "Rental Car", icon: "🚗", scores: { comfort: 2, cautious: 1 } },
+            { text: "Public Transport", icon: "🚌", scores: { social: 2 } },
+            { text: "Bicycle", icon: "🚴", scores: { peaceful: 2, adventurer: 1 } },
+            { text: "Pre-booked Tour Bus", icon: "🚐", scores: { cautious: 2 } }
+        ]
+    },
+    {
+        text: "As your trip ends, where do you spend your final evening?",
+        story: "The journey is winding down. You want to savor these last precious moments...",
+        bg: "linear-gradient(135deg, #8e44ad, #9b59b6)",
+        options: [
+            { text: "Rooftop Bar", icon: "🍸", scores: { social: 2, adventurer: 1 } },
+            { text: "Beach Sunset", icon: "🌅", scores: { peaceful: 3 } },
+            { text: "Luxury Spa", icon: "💆", scores: { comfort: 3 } },
+            { text: "Night Market", icon: "🏮", scores: { adventurer: 2, social: 1 } },
+            { text: "Hotel Room Service", icon: "🛏️", scores: { cautious: 2, comfort: 2 } }
+        ]
+    }
+];
+
+// === PERSONAS ===
+const personas = {
+    adventurer: { title: "The Thrill Seeker", icon: "🏔️", description: "You live for adrenaline and new experiences! Mountains, extreme sports, and spontaneous adventures are your calling. You believe the best stories come from stepping outside your comfort zone." },
+    social: { title: "The Social Butterfly", icon: "🎉", description: "Travel is about the people you meet along the way! You thrive on connecting with locals, making new friends, and experiencing destinations through human connections and shared experiences." },
+    comfort: { title: "The Luxury Lover", icon: "🏖️", description: "You believe travel should be relaxing and refined. Premium accommodations, fine dining, and first-class experiences help you recharge and enjoy life's finer pleasures." },
+    peaceful: { title: "The Mindful Explorer", icon: "🧘", description: "You seek tranquility and meaningful experiences in your travels. Whether it's meditation retreats, quiet natural settings, or culturally enriching activities, you travel to feed your soul." },
+    cautious: { title: "The Practical Planner", icon: "🧳", description: "You believe in smart, well-researched travel. Detailed itineraries, travel insurance, and backup plans ensure you can enjoy your trip worry-free and make the most of every moment." }
+};
+
+// Custom modal function to replace alert/confirm
+function showModal(message, isConfirm = false, onConfirm = null) {
+    const modal = document.getElementById("customModal");
+    const modalMessage = document.getElementById("modalMessage");
+    const confirmBtn = document.getElementById("modalConfirmBtn");
+    const cancelBtn = document.getElementById("modalCancelBtn");
+
+    modalMessage.textContent = message;
+    
+    if (isConfirm) {
+        confirmBtn.style.display = 'inline-block';
+        cancelBtn.style.display = 'inline-block';
+        confirmBtn.onclick = () => {
+            modal.style.display = 'none';
+            if (onConfirm) onConfirm();
+        };
+        cancelBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+    } else {
+        confirmBtn.style.display = 'none';
+        cancelBtn.style.display = 'none';
+    }
+
+    modal.style.display = 'block';
+}
+
+function generateSessionId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+function storeQuizResult() {
+    // Combine all quiz data and user info into a single object
+    const result = {
+        timestamp: new Date().toISOString(),
+        sessionId: generateSessionId(),
+        name: userInfo.name, // Add user info here
+        age: userInfo.age,
+        gender: userInfo.gender,
+        answers: [...answers],
+        scores: {...scores},
+        finalPersona: Object.keys(scores).find(key => scores[key] === Math.max(...Object.values(scores)))
+    };
+    
+    allQuizResults.push(result);
+    localStorage.setItem('travelQuizData', JSON.stringify(allQuizResults));
+    
+    // Try to send to Google Sheets if URL is configured
+    sendToGoogleSheets(result);
+}
+
+function sendToGoogleSheets(result) {
+    if (GOOGLE_SHEETS_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE" || !GOOGLE_SHEETS_URL) {
+        console.log("Google Sheets integration disabled. Please add your Apps Script URL to enable.");
+        return;
+    }
+    
+    // Send data using a POST request.
+    fetch(GOOGLE_SHEETS_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Required for Google Apps Script Web App
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(result)
+    })
+    .then(() => {
+        console.log('✅ Data sent to Google Sheets successfully.');
+    })
+    .catch((error) => {
+        console.error('❌ Error sending to Google Sheets:', error);
+    });
+}
+
+function sendToWebhook(result) {
+    if (!WEBHOOK_URL) return;
+    
+    fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(result)
+    })
+    .then(response => response.ok ? console.log('✅ Data sent via webhook') : console.error('❌ Webhook failed'))
+    .catch(error => console.error('❌ Webhook error:', error));
+}
+
+// New function to show the info input screen
+function showInfoScene() {
+    let container = document.getElementById("game-container");
+    container.innerHTML = "";
+    let scene = document.createElement("div");
+    scene.className = "scene";
+    scene.style.display = "flex";
+    scene.style.background = "linear-gradient(135deg, #f0e68c, #ffebcd)";
+
+    let title = document.createElement("h2");
+    title.innerText = "Please Enter Your Details";
+    scene.appendChild(title);
+
+    let nameInputGroup = document.createElement("div");
+    nameInputGroup.className = "input-group";
+    nameInputGroup.innerHTML = '<label for="name">Name:</label><input type="text" id="name" placeholder="Enter your name" required>';
+    scene.appendChild(nameInputGroup);
+
+    let ageInputGroup = document.createElement("div");
+    ageInputGroup.className = "input-group";
+    ageInputGroup.innerHTML = '<label for="age">Age:</label><input type="number" id="age" placeholder="Enter your age" required>';
+    scene.appendChild(ageInputGroup);
+
+    let genderInputGroup = document.createElement("div");
+    genderInputGroup.className = "input-group";
+    genderInputGroup.innerHTML = '<label for="gender">Gender:</label><select id="gender" required><option value="">--Select--</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select>';
+    scene.appendChild(genderInputGroup);
+
+    let submitBtn = document.createElement("button");
+    submitBtn.id = "submit-info-btn";
+    submitBtn.innerText = "Start Quiz";
+    submitBtn.onclick = () => {
+        let name = document.getElementById("name").value;
+        let age = document.getElementById("age").value;
+        let gender = document.getElementById("gender").value;
+
+        // Simple validation check
+        if (name && age && gender) {
+            userInfo = { name: name, age: age, gender: gender };
+            showScene(0);
+        } else {
+            showModal("Please fill in all fields to start the quiz.");
+        }
+    };
+    scene.appendChild(submitBtn);
+
+    container.appendChild(scene);
+}
+
+
+function showScene(index) {
+    let container = document.getElementById("game-container");
+    container.innerHTML = "";
+    let scene = document.createElement("div");
+    scene.className = "scene";
+    scene.style.display = "flex";
+    scene.style.background = questions[index].bg;
+
+    let storyText = document.createElement("p");
+    storyText.innerText = questions[index].story;
+    scene.appendChild(storyText);
+
+    let questionText = document.createElement("h2");
+    questionText.innerText = questions[index].text;
+    scene.appendChild(questionText);
+
+    let optionsDiv = document.createElement("div");
+    optionsDiv.className = "options";
+
+    questions[index].options.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = `<div class="option-icon">${opt.icon}</div><span>${opt.text}</span>`;
+        btn.onclick = () => {
+            Object.keys(opt.scores).forEach(key => {
+                scores[key] += opt.scores[key];
+            });
+            answers.push(opt.text);
+            if (index + 1 < questions.length) {
+                showScene(index + 1);
+            } else {
+                showResult();
+            }
+        };
+        optionsDiv.appendChild(btn);
+    });
+
+    scene.appendChild(optionsDiv);
+    container.appendChild(scene);
+}
+
+function showResult() {
+    let maxScore = Math.max(...Object.values(scores));
+    let persona = Object.keys(scores).find(key => scores[key] === Math.max(...Object.values(scores)));
+
+    // Store results for analysis
+    storeQuizResult();
+
+    let container = document.getElementById("game-container");
+    container.innerHTML = "";
+    let scene = document.createElement("div");
+    scene.className = "scene";
+    scene.style.display = "flex";
+    scene.style.background = "linear-gradient(135deg, #667eea, #764ba2)";
+
+    let title = document.createElement("h1");
+    title.innerText = "Your Travel Personality Revealed!";
+    scene.appendChild(title);
+
+    let personaDiv = document.createElement("div");
+    personaDiv.className = "persona-result";
+    personaDiv.innerHTML = `
+        <div class="persona-icon">${personas[persona].icon}</div>
+        <h2>${personas[persona].title}</h2>
+        <p>${personas[persona].description}</p>
+    `;
+    scene.appendChild(personaDiv);
+
+    let restartBtn = document.createElement("button");
+    restartBtn.className = "restart-btn";
+    restartBtn.innerText = "Take Quiz Again";
+    restartBtn.onclick = () => {
+        // Reset all data and show the info screen again
+        answers = [];
+        scores = { adventurer: 0, comfort: 0, social: 0, peaceful: 0, cautious: 0 };
+        userInfo = {};
+        showInfoScene();
+    };
+    scene.appendChild(restartBtn);
+
+    container.appendChild(scene);
+}
+
+// Data analysis functions (unchanged)
+function analyzeQuizData() {
+    if (allQuizResults.length === 0) {
+        console.log("No quiz data available for analysis");
+        return null;
+    }
+    
+    const analysis = {
+        totalResponses: allQuizResults.length,
+        personaDistribution: {},
+        popularAnswers: {},
+        averageScores: { adventurer: 0, comfort: 0, social: 0, peaceful: 0, cautious: 0 }
+    };
+    
+    allQuizResults.forEach(result => {
+        analysis.personaDistribution[result.finalPersona] = 
+            (analysis.personaDistribution[result.finalPersona] || 0) + 1;
+    });
+    
+    Object.keys(analysis.averageScores).forEach(persona => {
+        const sum = allQuizResults.reduce((acc, result) => acc + result.scores[persona], 0);
+        analysis.averageScores[persona] = (sum / allQuizResults.length).toFixed(2);
+    });
+    
+    questions.forEach((question, qIndex) => {
+        analysis.popularAnswers[`Q${qIndex + 1}`] = {};
+        allQuizResults.forEach(result => {
+            const answer = result.answers[qIndex];
+            if (answer) {
+                analysis.popularAnswers[`Q${qIndex + 1}`][answer] = 
+                    (analysis.popularAnswers[`Q${qIndex + 1}`][answer] || 0) + 1;
+            }
+        });
+    });
+    
+    return analysis;
+}
+
+function exportQuizData() {
+    const data = {
+        exportDate: new Date().toISOString(),
+        totalResponses: allQuizResults.length,
+        rawData: allQuizResults,
+        analysis: analyzeQuizData()
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `travel_quiz_data_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+    if (allQuizResults.length === 0) {
+        console.error("No quiz data to export");
+        return;
+    }
+    
+    const headers = [
+        'Timestamp', 'Session ID', 'Name', 'Age', 'Gender', 'Final Persona',
+        'Q1: Seat Choice', 'Q2: Movie Genre', 'Q3: Morning Activity', 
+        'Q4: Roadblock Response', 'Q5: Transportation', 'Q6: Final Evening',
+        'Adventurer Score', 'Comfort Score', 'Social Score', 'Peaceful Score', 'Cautious Score'
+    ];
+    
+    let csvContent = headers.join(',') + '\n';
+    
+    allQuizResults.forEach(result => {
+        const row = [
+            result.timestamp,
+            result.sessionId,
+            `"${result.name || ''}"`,
+            result.age || '',
+            `"${result.gender || ''}"`,
+            result.finalPersona,
+            `"${result.answers[0] || ''}"`,
+            `"${result.answers[1] || ''}"`,
+            `"${result.answers[2] || ''}"`,
+            `"${result.answers[3] || ''}"`,
+            `"${result.answers[4] || ''}"`,
+            `"${result.answers[5] || ''}"`,
+            result.scores.adventurer,
+            result.scores.comfort,
+            result.scores.social,
+            result.scores.peaceful,
+            result.scores.cautious
+        ];
+        csvContent += row.join(',') + '\n';
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `travel_quiz_data_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    console.log(`✅ CSV exported with ${allQuizResults.length} responses`);
+}
+
+function showAnalytics() {
+    const analysis = analyzeQuizData();
+    if (!analysis) return;
+    
+    console.log("=== TRAVEL QUIZ ANALYTICS ===");
+    console.log(`Total Responses: ${analysis.totalResponses}`);
+    
+    console.log("\n📊 PERSONA DISTRIBUTION:");
+    Object.entries(analysis.personaDistribution).forEach(([persona, count]) => {
+        const percentage = ((count / analysis.totalResponses) * 100).toFixed(1);
+        console.log(`${personas[persona].icon} ${personas[persona].title}: ${count} (${percentage}%)`);
+    });
+    
+    console.log("\n📈 AVERAGE SCORES:");
+    Object.entries(analysis.averageScores).forEach(([persona, avg]) => {
+        console.log(`${personas[persona].title}: ${avg} points`);
+    });
+    
+    console.log("\n🔥 POPULAR ANSWERS:");
+    Object.entries(analysis.popularAnswers).forEach(([questionNum, answers]) => {
+        console.log(`\n${questionNum}: ${questions[parseInt(questionNum.slice(1)) - 1].text}`);
+        Object.entries(answers)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .forEach(([answer, count]) => {
+                const percentage = ((count / analysis.totalResponses) * 100).toFixed(1);
+                console.log(`  • ${answer}: ${count} (${percentage}%)`);
+            });
+    });
+    
+    console.log("\n💾 Use exportData() for JSON or exportCSV() for spreadsheet-ready format");
+    return analysis;
+}
+
+function clearData() {
+    showModal("Are you sure you want to clear all quiz data? This cannot be undone.", true, () => {
+        localStorage.removeItem('travelQuizData');
+        allQuizResults = [];
+        console.log("Quiz data cleared successfully");
+    });
+}
+
+// Make functions available globally
+window.exportData = exportQuizData;
+window.exportCSV = exportCSV;
+window.analytics = showAnalytics;
+window.clearQuizData = clearData;
+
+// Initialize the quiz
+document.getElementById("start-btn").onclick = function() {
+    showInfoScene(); // Start by showing the info screen
+};
+</script>
+</body>
+</html>
